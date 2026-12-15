@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$0")"
+if [ "$(uname -s)" != Darwin ]; then
+    echo "This version uses macOS Keychain and requires macOS." >&2
+    exit 1
+fi
+command -v uv >/dev/null || { echo "Install uv first (brew install uv)." >&2; exit 1; }
+unset UV_PROJECT_ENVIRONMENT PYTHONPATH PYTHONHOME
+uv sync --frozen --no-dev --inexact --python 3.13
+exec .venv/bin/python install.py "$@"
